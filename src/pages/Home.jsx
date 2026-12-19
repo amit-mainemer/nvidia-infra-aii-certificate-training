@@ -3,6 +3,7 @@ import { exam, blueprint } from '../data/exam.js'
 import { modules, totalLessons, totalQuizQuestions, totalMinutes } from '../data/modules/index.js'
 import { examBank } from '../data/examBank.js'
 import { glossary } from '../data/glossary.js'
+import { labs } from '../data/labs/index.js'
 import { useProgress, moduleProgress } from '../lib/progress.js'
 import BlueprintChart from '../components/BlueprintChart.jsx'
 import ScoreRing from '../components/ScoreRing.jsx'
@@ -31,13 +32,14 @@ export default function Home() {
         <p className="hero-sub">
           A complete, blueprint-aligned course: {totalLessons} written lessons across all {blueprint.length} exam domains,
           {' '}{glossary.length} terms explained on hover, {totalQuizQuestions + examBank.length} practice questions with
-          full distractor analysis, a narrated intro video for every module, and a timed {examBank.length}-question mock exam scored by domain.
+          full distractor analysis, {labs.length} hands-on troubleshooting labs in a simulated terminal, a narrated intro video for every module, and a timed {examBank.length}-question mock exam scored by domain.
         </p>
         <div className="hero-cta">
           <Link className="btn btn-primary" to={`/module/${next.moduleId}/${next.lessonId}`}>
             {doneCount ? 'Continue learning' : 'Start module 1'} →
           </Link>
           <Link className="btn btn-ghost" to="/exam">Take a mock exam</Link>
+          <Link className="btn btn-ghost" to="/labs">Try a hands-on lab</Link>
           <Link className="btn btn-quiet" to="/roadmap">See the roadmap</Link>
         </div>
 
@@ -65,8 +67,9 @@ export default function Home() {
               About {Math.round(totalMinutes / 60)} hours of reading in total, plus practice.
               Everything is stored locally in this browser.
             </p>
-            <div className="grid g3" style={{ gap: 10 }}>
+            <div className="grid" style={{ gap: 10, gridTemplateColumns: 'repeat(auto-fit, minmax(118px, 1fr))' }}>
               <MiniStat label="Module quizzes" value={`${Object.keys(progress.quizzes).length}/${modules.length}`} />
+              <MiniStat label="Labs solved" value={`${labs.filter((l) => progress.labs?.[l.id]).length}/${labs.length}`} />
               <MiniStat label="Mock exams" value={progress.exams.length} />
               <MiniStat label="Best mock" value={progress.exams.length ? `${Math.max(...progress.exams.map((e) => e.pct))}%` : '—'} />
             </div>
@@ -124,7 +127,8 @@ export default function Home() {
         <div className="grid g3">
           <Step n="1" t="Read a module" d="Start with the module's intro video, then read the lessons — each ends with a five-question check. Technical terms are underlined: hover or tap for a definition and a note on how that term is tested." />
           <Step n="2" t="Take the module quiz" d="Immediate feedback with an explanation of the correct answer AND why each distractor fails. The distractor analysis is where the real learning is." />
-          <Step n="3" t="Sit a timed mock" d={`${examBank.length} questions you have not seen in the modules, scored by domain against a 120-minute clock. Use the domain breakdown to decide what to re-read.`} />
+          <Step n="3" t="Solve the hands-on labs" d="Each lab is a support ticket and a simulated terminal on the affected node. Run nvidia-smi, dmesg, ipmitool, mlxlink and friends, read the real-format output, and submit what you found." />
+          <Step n="4" t="Sit a timed mock" d={`${examBank.length} questions you have not seen in the modules, scored by domain against a 120-minute clock. Use the domain breakdown to decide what to re-read.`} />
         </div>
       </section>
 

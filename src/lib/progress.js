@@ -8,15 +8,30 @@ const empty = {
   checks: {},    // "moduleId/lessonId" -> best end-of-lesson check { score, total, at }
   exams: [],     // [{ score, total, pct, at, byDomain }]
   bookmarks: {}, // "moduleId/lessonId" -> true
+  labs: {},      // labId -> timestamp when first solved
   lastSeen: null,
+}
+
+const fresh = () => JSON.parse(JSON.stringify(empty))
+const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v)
+
+/* Merge stored data over empty defaults so data saved by older versions
+   (for example, before labs existed) still loads safely. */
+function normalize(data) {
+  const base = fresh()
+  if (!isObj(data)) return base
+  const out = { ...base, ...data }
+  for (const k of ['lessons', 'quizzes', 'checks', 'bookmarks', 'labs']) if (!isObj(out[k])) out[k] = {}
+  if (!Array.isArray(out.exams)) out.exams = []
+  return out
 }
 
 function read() {
   try {
     const raw = localStorage.getItem(KEY)
-    return raw ? { ...empty, ...JSON.parse(raw) } : { ...empty }
+    return raw ? normalize(JSON.parse(raw)) : fresh()
   } catch {
-    return { ...empty }
+    return fresh()
   }
 }
 
@@ -95,9 +110,14 @@ export function useProgress() {
     set((s) => ({ ...s, exams: [...s.exams, { ...result, at: Date.now() }].slice(-25) }))
   }, [])
 
-  const reset = useCallback(() => set({ ...empty }), [])
+  /* Hands-on lab solved: keep the first time it was solved. */
+  const saveLab = useCallback((labId) => {
+    set((s) => (s.labs?.[labId] ? s : { ...s, labs: { ...s.labs, [labId]: Date.now() } }))
+  }, [])
 
-  return { ...local, markLesson, touchLesson, toggleBookmark, saveQuiz, saveCheck, saveExam, reset }
+  const reset = useCallback(() => set(fresh()), [])
+
+  return { ...local, markLesson, touchLesson, toggleBookmark, saveQuiz, saveCheck, saveExam, saveLab, reset }
 }
 
 export function isLessonDone(progress, moduleId, lessonId) {

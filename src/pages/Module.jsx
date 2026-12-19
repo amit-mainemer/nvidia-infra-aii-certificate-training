@@ -4,6 +4,8 @@ import { blueprint } from '../data/exam.js'
 import { useProgress, moduleProgress } from '../lib/progress.js'
 import ModuleIntroVideo from '../components/ModuleIntroVideo.jsx'
 import { lessonObjectives } from '../data/objectives.js'
+import { labsForModule } from '../data/labs/index.js'
+import LabRow from '../components/LabRow.jsx'
 
 export default function Module() {
   const { moduleId } = useParams()
@@ -15,6 +17,7 @@ export default function Module() {
   const p = moduleProgress(progress, mod)
   const d = blueprint.find((b) => b.id === mod.domain)
   const quiz = progress.quizzes[mod.id]
+  const modLabs = labsForModule(mod.id)
 
   return (
     <div className="wrap">
@@ -76,6 +79,23 @@ export default function Module() {
           </Link>
         </div>
       </div>
+
+      {modLabs.length > 0 && (
+        <section style={{ marginTop: 30 }}>
+          <div className="spread" style={{ marginBottom: 10 }}>
+            <div style={{ minWidth: 0 }}>
+              <h2 style={{ fontSize: '1.15rem', margin: '0 0 2px' }}>Hands-on lab{modLabs.length > 1 ? 's' : ''}</h2>
+              <p className="muted tiny" style={{ margin: 0 }}>
+                A ticket and a simulated terminal: use this module's commands to find the fault yourself.
+              </p>
+            </div>
+            <Link className="btn btn-quiet btn-sm" to="/labs">All labs →</Link>
+          </div>
+          <div style={{ display: 'grid', gap: 8 }}>
+            {modLabs.map((l) => <LabRow key={l.id} lab={l} solved={!!progress.labs?.[l.id]} />)}
+          </div>
+        </section>
+      )}
 
       <div className="row" style={{ marginTop: 26, justifyContent: 'space-between' }}>
         {mod.n > 1
